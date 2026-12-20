@@ -3,93 +3,100 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cours du bac</title>
-<meta name="description" content="Cours, résumés et séries du bac tunisien, classés par section et par matière. Gratuit et open source.">
+<title>Cours du bac technique</title>
+<meta name="description" content="Cours, résumés et séries du bac technique tunisien, classés par matière. Gratuit et open source.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{
-  --ink:#12244b; --paper:#f6f8fc; --grid:#d3ddf0; --margin:#d6293e;
-  --text:#1b2438; --muted:#5b6784; --card:#ffffff; --line:#dbe2f0;
-  --head:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
-  --body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
-}
+:root{--bp:#0d2f57;--ink:#0b1f3a;--paper:#eef2f6;--card:#fff;--line:#cfd8e3;--or:#f26a1b;--muted:#586a80;
+--head:"Barlow Condensed","Arial Narrow",Impact,sans-serif;--body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-body{margin:0;background:var(--paper);color:var(--text);font:400 18px/1.55 var(--body)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--body)}
 a{color:inherit}
-:focus-visible{outline:3px solid var(--margin);outline-offset:2px}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto}
 
-/* cahier à carreaux */
-.hero{
-  position:relative;padding:72px 24px 64px;color:var(--ink);
-  background:
-    linear-gradient(var(--grid) 1px,transparent 1px) 0 0/32px 32px,
-    linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/32px 32px,
-    var(--paper);
-  border-bottom:2px solid var(--ink);
-}
-.hero::before{content:"";position:absolute;top:0;bottom:0;left:max(24px,calc(50% - 480px));width:2px;background:var(--margin);opacity:.8}
-.wrap{max-width:960px;margin:0 auto}
-.hero .wrap{padding-left:36px}
-.hero p.kicker{margin:0 0 8px;font-weight:600;color:var(--muted)}
-.hero h1{margin:0;font:800 clamp(44px,9vw,92px)/.98 var(--head);letter-spacing:-.02em}
-.hero .phrase{max-width:34ch;margin:28px 0 0;font:500 clamp(22px,3.4vw,30px)/1.3 var(--head);color:var(--ink)}
-.hero .go{display:inline-block;margin-top:32px;padding:12px 22px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;border-radius:4px}
-.hero .go:hover{background:var(--margin)}
+/* plan technique */
+.hero{position:relative;overflow:hidden;padding:64px 24px 56px;color:#fff;background:
+ linear-gradient(rgba(255,255,255,.22) 1px,transparent 1px) 0 0/120px 120px,
+ linear-gradient(90deg,rgba(255,255,255,.22) 1px,transparent 1px) 0 0/120px 120px,
+ linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px,
+ linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/24px 24px,var(--bp);border-bottom:6px solid var(--or)}
+.hero .wrap{position:relative;z-index:1}
+.kicker{margin:0 0 6px;color:#b9d0ea;font-weight:600}
+h1{margin:0;font:700 clamp(52px,10vw,108px)/.92 var(--head);letter-spacing:.01em}
+.phrase{max-width:32ch;margin:24px 0 0;font:600 clamp(22px,3.4vw,30px)/1.25 var(--head);color:#dcebfa}
+.go{display:inline-block;margin-top:28px;padding:12px 24px;background:var(--or);color:var(--ink);font-weight:600;text-decoration:none}
+.go:hover{background:#fff}
+.cartouche{display:grid;grid-template-columns:auto 1fr;max-width:440px;margin:36px 0 0;border:2px solid #fff;background:rgba(13,47,87,.85);font-size:15px}
+.cartouche dt,.cartouche dd{margin:0;padding:6px 12px;border-top:1px solid rgba(255,255,255,.45)}
+.cartouche dt:first-of-type,.cartouche dd:first-of-type{border-top:0}
+.cartouche dt{color:#b9d0ea;border-right:1px solid rgba(255,255,255,.45)}
+.cartouche dd{font-weight:600}
+.gear{position:absolute;color:rgba(255,255,255,.3)}
+.g1{width:300px;right:-60px;top:-50px}
+.g2{width:170px;right:190px;top:150px}
+@media (max-width:760px){.g1{width:200px;right:-70px;top:-40px}.g2{display:none}}
 
 main{padding:48px 24px 24px}
-h2{font:800 28px/1.15 var(--head);margin:0 0 6px;color:var(--ink)}
+h2{margin:0 0 4px;font:700 38px/1.05 var(--head);letter-spacing:.01em}
 .lead{margin:0 0 24px;color:var(--muted)}
-
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 28px}
-.tabs button{font:600 16px var(--body);padding:9px 16px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;cursor:pointer}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}
+.tabs button{font:600 16px var(--body);padding:8px 16px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
 .tabs button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.tabs button:hover{background:var(--grid)}
-.tabs button[aria-pressed="true"]:hover{background:var(--ink)}
-
-.subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:0 0 36px;padding:0;list-style:none}
-.subjects button{width:100%;text-align:left;padding:16px 18px;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ink);border-radius:4px;cursor:pointer;font:inherit;color:inherit}
-.subjects button:hover{border-left-color:var(--margin)}
-.subjects button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink);border-left-color:var(--margin)}
-.subjects strong{display:block;font:800 19px/1.2 var(--head)}
+.subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:0 0 32px;padding:0;list-style:none}
+.subjects button{width:100%;text-align:left;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-left:8px solid var(--bp);cursor:pointer;font:inherit;color:inherit}
+.subjects button:hover{border-left-color:var(--or)}
+.subjects button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink);border-left-color:var(--or)}
+.subjects strong{display:block;font:700 24px/1.1 var(--head)}
 .subjects span{font-size:15px;opacity:.75}
 
-.panel{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px;scroll-margin-top:16px}
-.panel header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:12px}
-.panel h3{margin:0;font:800 24px var(--head);color:var(--ink)}
-.add{font-size:15px;font-weight:600;color:var(--margin)}
+.panel{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--or);padding:22px;scroll-margin-top:16px}
+.panel header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:8px}
+.panel h3{margin:0;font:700 32px var(--head)}
+.add{font-size:15px;font-weight:600;color:#b8470a}
 .files{margin:0;padding:0;list-style:none}
-.files li{border-top:1px solid var(--line)}
-.files a{display:flex;gap:14px;align-items:center;padding:12px 4px;text-decoration:none}
-.files a:hover .name{text-decoration:underline}
-.ext{flex:none;min-width:52px;text-align:center;padding:3px 6px;font:800 13px var(--head);background:var(--grid);color:var(--ink);border-radius:3px}
-.name{flex:1;overflow-wrap:anywhere}
+.row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}
+.ext{flex:none;min-width:52px;text-align:center;padding:2px 6px;font:700 15px var(--head);letter-spacing:.04em;background:var(--ink);color:#fff}
+.name{flex:1 1 220px;overflow-wrap:anywhere}
 .dir{font-size:14px;color:var(--muted)}
+.opts{display:flex;gap:8px;margin-left:auto}
+.btn{padding:6px 14px;border:2px solid var(--ink);font-weight:600;font-size:15px;text-decoration:none;background:#fff}
+.btn:hover{background:var(--paper)}
+.btn.dl{background:var(--ink);color:#fff}
+.btn.dl:hover{background:var(--or);border-color:var(--or);color:var(--ink)}
+@media (max-width:520px){.opts{width:100%}.btn{flex:1;text-align:center}}
 .empty,.err{margin:8px 0 0;color:var(--muted)}
-.err{color:var(--margin)}
-
+.err{color:#b3261e}
 footer{padding:32px 24px 48px;color:var(--muted);font-size:15px;text-align:center}
 </style>
 </head>
 <body>
-
 <header class="hero">
+  <svg class="gear g1" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="78" stroke-width="16" stroke-dasharray="15.3 15.3"/><circle cx="100" cy="100" r="66" stroke-width="3"/><circle cx="100" cy="100" r="20" stroke-width="3"/><path d="M100 20v160M20 100h160" stroke-width="1" stroke-dasharray="6 4"/></g></svg>
+  <svg class="gear g2" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="100" cy="100" r="78" stroke-width="16" stroke-dasharray="15.3 15.3"/><circle cx="100" cy="100" r="66" stroke-width="3"/><circle cx="100" cy="100" r="20" stroke-width="3"/></g></svg>
   <div class="wrap">
     <p class="kicker">Cours du bac tunisien, gratuits et libres</p>
     <h1 id="nom">Rayen El Gotbi</h1>
     <p class="phrase" id="phrase">Chaque page lue aujourd’hui, c’est une question de moins le jour du bac.</p>
     <a class="go" href="#cours">Voir les cours</a>
+    <dl class="cartouche">
+      <dt>Section</dt><dd id="sect">Technique</dd>
+      <dt>Contenu</dt><dd>Cours, résumés, séries</dd>
+      <dt>Licence</dt><dd>MIT, code ouvert</dd>
+    </dl>
   </div>
 </header>
 
 <main id="cours">
   <div class="wrap">
-    <h2>Choisis ta section</h2>
-    <p class="lead">Puis la matière : tu trouves les cours, résumés et séries à télécharger.</p>
-    <div class="tabs" id="tabs" role="group" aria-label="Sections"></div>
+    <h2 id="titre">Matières du bac</h2>
+    <p class="lead">Choisis une matière : tu peux voir le fichier en ligne ou le télécharger.</p>
+    <div class="tabs" id="tabs" role="group" aria-label="Sections" hidden></div>
     <ul class="subjects" id="subjects"></ul>
     <section class="panel" id="panel" hidden aria-live="polite"></section>
     <p class="err" id="err" hidden></p>
@@ -103,8 +110,9 @@ footer{padding:32px 24px 48px;color:var(--muted);font-size:15px;text-align:cente
 
 <script>
 (function(){
-  var CFG = {nom:"", phrase:"", depot:"", branche:"main"};
+  var CFG = {nom:"", phrase:"", depot:"", branche:"main", sections:["Technique"]};
   var data = {}, R = "";
+  var VIEW = ["pdf","png","jpg","jpeg","gif","webp","svg","txt"];
   var $ = function(id){return document.getElementById(id)};
   function h(tag, attrs, kids){
     var e = document.createElement(tag);
@@ -122,7 +130,7 @@ footer{padding:32px 24px 48px;color:var(--muted);font-size:15px;text-align:cente
     return "";
   }
   function clean(n){return n.replace(/\.[^.]+$/,"").replace(/[_]+/g," ")}
-  function ext(n){var m=n.match(/\.([^.]+)$/);return m?m[1].toUpperCase().slice(0,4):"FICHIER"}
+  function ext(n){var m=n.match(/\.([^.]+)$/);return m?m[1].toLowerCase():""}
   function cmp(a,b){return a.localeCompare(b,"fr",{numeric:true})}
 
   async function getTree(){
@@ -137,13 +145,14 @@ footer{padding:32px 24px 48px;color:var(--muted);font-size:15px;text-align:cente
   }
   function build(paths){
     paths.forEach(function(p){
-      var parts = p.split("/").slice(1);      // retire "cours"
-      if(parts.length<3) return;               // il faut section/matière/fichier
+      var parts = p.split("/").slice(1);
+      if(parts.length<3) return;
       var s=parts[0], m=parts[1], rest=parts.slice(2);
+      if(CFG.sections.indexOf(s)<0) return;
       data[s] = data[s] || {};
       data[s][m] = data[s][m] || [];
       var file = rest[rest.length-1];
-      if(file[0]==="_" || file[0]===".") return; // fichiers de service
+      if(file[0]==="_" || file[0]===".") return;
       data[s][m].push(rest);
     });
   }
@@ -159,6 +168,8 @@ footer{padding:32px 24px 48px;color:var(--muted);font-size:15px;text-align:cente
     if(!secs.length) return;
     if(!data[st.sec]) st.sec = secs[0], st.mat = "";
     var tabs = $("tabs"); tabs.replaceChildren();
+    tabs.hidden = secs.length < 2;
+    $("titre").textContent = secs.length < 2 ? "Matières du bac " + st.sec.toLowerCase() : "Choisis ta section";
     secs.forEach(function(s){
       var b = h("button",{type:"button","aria-pressed":String(s===st.sec)},s);
       b.onclick = function(){go(s)};
@@ -188,17 +199,21 @@ footer{padding:32px 24px 48px;color:var(--muted);font-size:15px;text-align:cente
     } else {
       var list = h("ul",{class:"files"});
       files.forEach(function(f){
-        var name = f[f.length-1], dir = f.slice(0,-1).join(" / ");
+        var name = f[f.length-1], dir = f.slice(0,-1).join(" / "), e = ext(name);
         var href = base+"/"+f.map(encodeURIComponent).join("/");
-        list.append(h("li",{},h("a",{href:href,download:""},[
-          h("span",{class:"ext"},ext(name)),
-          h("span",{class:"name"},[clean(name), dir ? h("div",{class:"dir"},dir) : ""])
-        ])));
+        var opts = h("span",{class:"opts"});
+        if(VIEW.indexOf(e)>-1) opts.append(h("a",{href:href,target:"_blank",rel:"noopener",class:"btn"},"Voir"));
+        opts.append(h("a",{href:href,download:"",class:"btn dl"},"Télécharger"));
+        list.append(h("li",{class:"row"},[
+          h("span",{class:"ext"},(e||"fichier").toUpperCase().slice(0,4)),
+          h("span",{class:"name"},[clean(name), dir ? h("div",{class:"dir"},dir) : ""]),
+          opts
+        ]));
       });
       panel.append(list);
     }
     panel.hidden = false;
-    if(st.mat) panel.scrollIntoView({block:"nearest"});
+    panel.scrollIntoView({block:"nearest"});
   }
   function fail(msg){var e=$("err");e.textContent=msg;e.hidden=false}
 
@@ -209,6 +224,7 @@ footer{padding:32px 24px 48px;color:var(--muted);font-size:15px;text-align:cente
     }catch(e){}
     if(CFG.nom) $("nom").textContent = CFG.nom;
     if(CFG.phrase) $("phrase").textContent = CFG.phrase;
+    $("sect").textContent = CFG.sections.join(", ");
     R = repo();
     if(R) $("src").href = "https://github.com/"+R;
     try{
@@ -217,7 +233,7 @@ footer{padding:32px 24px 48px;color:var(--muted);font-size:15px;text-align:cente
       else if(R) build(await getTree());
       else return fail("Catalogue introuvable. Ouvre l’espace expert pour mettre le site en ligne.");
     }catch(e){ return fail("Impossible de charger les cours pour le moment. Réessaie dans quelques minutes."); }
-    if(!Object.keys(data).length) return fail("Le dossier « cours » est vide ou introuvable.");
+    if(!Object.keys(data).length) return fail("Aucun cours pour cette section pour l’instant.");
     render();
   }
   window.addEventListener("hashchange", function(){ if(location.hash!=="#cours") render() });

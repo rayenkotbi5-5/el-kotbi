@@ -93,7 +93,7 @@ ol{padding-left:22px}
 (function(){
   var $ = function(i){return document.getElementById(i)};
   var T = localStorage.getItem("adm:token")||"", R = localStorage.getItem("adm:repo")||"";
-  var data = {}, NEW = "__new";
+  var data = {}, NEW = "__new", ALLOWED = ["Technique"];
 
   function guessRepo(){
     var h = location.hostname;
@@ -177,7 +177,7 @@ ol{padding-left:22px}
   }
   function drawSelects(){
     var sc = $("sec").value, mc = $("mat").value;
-    fill($("sec"), Object.keys(data).sort(), "＋ Nouvelle section…", sc);
+    fill($("sec"), Object.keys(data).filter(function(k){return ALLOWED.indexOf(k)>-1}).sort(), "＋ Nouvelle section…", sc);
     var secs = data[$("sec").value] || {};
     fill($("mat"), Object.keys(secs).sort(), "＋ Nouvelle matière…", mc);
     if($("sec").value===NEW) $("mat").value = NEW;
@@ -204,8 +204,9 @@ ol{padding-left:22px}
   async function open(){
     $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false;
     try{
-      await refresh(); drawSelects();
       var c = JSON.parse(await readText("config.json")||"{}");
+      if(c.sections) ALLOWED = c.sections;
+      await refresh(); drawSelects();
       $("nom").value = c.nom||""; $("phrase").value = c.phrase||"";
     }catch(e){ log("Erreur : "+e.message,"bad"); }
   }
