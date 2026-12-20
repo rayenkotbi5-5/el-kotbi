@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Espace expert</title>
+<style>
+:root{--ink:#12244b;--paper:#f6f8fc;--line:#dbe2f0;--red:#d6293e;--ok:#17764a;--muted:#5b6784;font-family:"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:#1b2438;font-size:17px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1{margin:0 0 4px;color:var(--ink);font-size:30px}
+h2{margin:0 0 12px;color:var(--ink);font-size:21px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:20px;margin-bottom:16px}
+label{display:block;margin:12px 0 4px;font-weight:600}
+input[type=text],input[type=password],textarea,select{width:100%;padding:10px;border:1px solid #b9c4dc;border-radius:4px;font:inherit;background:#fff}
+textarea{min-height:80px}
+button{font-weight:600;font-size:16px;font-family:inherit;padding:10px 18px;border:0;border-radius:4px;background:var(--ink);color:#fff;cursor:pointer;margin-top:14px}
+button:hover{background:var(--red)}
+button:disabled{opacity:.5;cursor:wait}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink);margin:0}
+button.del{margin:0;padding:4px 10px;background:transparent;color:var(--red);border:1px solid var(--red);font-size:14px}
+button.del:hover{background:var(--red);color:#fff}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+ol{padding-left:22px}
+.files{list-style:none;padding:0;margin:12px 0 0}
+.files li{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+#log{white-space:pre-wrap;font-size:15px;margin-top:12px;color:var(--muted)}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--red);font-weight:600}
+.hint{font-size:15px;color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Espace expert</h1><div class="hint">Change ton site ici : tout est mis en ligne automatiquement.</div></div>
+    <div><a href="index.html">Voir le site</a> <button class="ghost" id="logout" hidden>Se déconnecter</button></div>
+  </div>
+
+  <section class="card" id="login">
+    <h2>Connexion (une seule fois)</h2>
+    <ol>
+      <li>Ouvre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">cette page GitHub</a>. Donne un nom au jeton, par exemple « site bac ».</li>
+      <li>Dans « Repository access », choisis <b>Only select repositories</b> puis ton dépôt.</li>
+      <li>Dans « Permissions » → « Repository permissions », mets <b>Contents</b> sur <b>Read and write</b>.</li>
+      <li>Clique sur <b>Generate token</b>, copie le jeton et colle-le ci-dessous.</li>
+    </ol>
+    <label for="repo">Dépôt (pseudo/nom)</label>
+    <input type="text" id="repo" placeholder="pseudo/cours-bac" autocomplete="off">
+    <label for="token">Jeton</label>
+    <input type="password" id="token" autocomplete="off">
+    <button id="connect">Se connecter</button>
+    <p class="hint">Le jeton reste uniquement dans ce navigateur. Ne le partage jamais.</p>
+  </section>
+
+  <div id="app" hidden>
+    <section class="card">
+      <h2>Infos du site</h2>
+      <label for="nom">Ton nom</label>
+      <input type="text" id="nom">
+      <label for="phrase">Phrase de motivation</label>
+      <textarea id="phrase"></textarea>
+      <button id="saveCfg">Enregistrer</button>
+    </section>
+
+    <section class="card">
+      <h2>Cours</h2>
+      <label for="sec">Section</label>
+      <select id="sec"></select>
+      <input type="text" id="secNew" placeholder="Nom de la nouvelle section" hidden>
+      <label for="mat">Matière</label>
+      <select id="mat"></select>
+      <input type="text" id="matNew" placeholder="Nom de la nouvelle matière" hidden>
+      <label for="files">Fichiers à ajouter (PDF, Word, images…)</label>
+      <input type="file" id="files" multiple>
+      <button id="upload">Mettre en ligne</button>
+      <p class="hint">Sans fichier choisi, le bouton crée juste la nouvelle section ou matière.</p>
+      <ul class="files" id="list"></ul>
+    </section>
+    <div id="log" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $ = function(i){return document.getElementById(i)};
+  var T = localStorage.getItem("adm:token")||"", R = localStorage.getItem("adm:repo")||"";
+  var data = {}, NEW = "__new";
+
+  function guessRepo(){
+    var h = location.hostname;
+    if(/\.github\.io$/.test(h)){
+      var u = h.split(".")[0], p = location.pathname.split("/")[1];
+      return u+"/"+(p && p.indexOf(".")<0 ? p : h);
+    }
+    return "";
+  }
+  function log(msg, cls){
+    var d = $("log"); if(msg===null){d.textContent="";return}
+    var s = document.createElement("div"); if(cls) s.className=cls; s.textContent = msg; d.append(s);
+  }
+  function enc(p){return p.split("/").map(encodeURIComponent).join("/")}
+  function b64text(s){return btoa(unescape(encodeURIComponent(s)))}
+  function b64file(f){return new Promise(function(ok,ko){
+    var r = new FileReader(); r.onload=function(){ok(r.result.split(",")[1])}; r.onerror=ko; r.readAsDataURL(f);
+  })}
+  async function gh(path, opt){
+    opt = opt||{};
+    var r = await fetch("https://api.github.com/repos/"+R+path, Object.assign({}, opt, {headers:Object.assign({
+      Authorization:"Bearer "+T, Accept:"application/vnd.github+json"}, opt.headers||{})}));
+    if(!r.ok){var j={}; try{j=await r.json()}catch(e){} var err=new Error(r.status+" "+(j.message||"")); err.status=r.status; throw err}
+    return r.status===204 ? null : r.json();
+  }
+  async function sha(path){
+    try{return (await gh("/contents/"+enc(path))).sha}catch(e){ if(e.status===404) return null; throw e }
+  }
+  async function put(path, b64, msg){
+    var body = {message:msg, content:b64}, s = await sha(path); if(s) body.sha = s;
+    await gh("/contents/"+enc(path), {method:"PUT", body:JSON.stringify(body)});
+  }
+  async function remove(path, s){
+    await gh("/contents/"+enc(path), {method:"DELETE", body:JSON.stringify({message:"Supprime "+path, sha:s})});
+  }
+  async function readText(path){
+    var r = await fetch("https://api.github.com/repos/"+R+"/contents/"+enc(path), {headers:{Authorization:"Bearer "+T, Accept:"application/vnd.github.raw"}});
+    return r.ok ? r.text() : null;
+  }
+  async function tree(){
+    var info = await gh(""), t = await gh("/git/trees/"+encodeURIComponent(info.default_branch)+"?recursive=1");
+    return t.tree.filter(function(x){return x.type==="blob" && x.path.indexOf("cours/")===0});
+  }
+  async function refresh(){
+    var items = await tree(); data = {};
+    items.forEach(function(x){
+      var p = x.path.split("/").slice(1); if(p.length<3) return;
+      data[p[0]] = data[p[0]]||{}; data[p[0]][p[1]] = data[p[0]][p[1]]||[];
+      if(p[2][0]!=="_" && p.length===3) data[p[0]][p[1]].push({name:p[2], path:x.path, sha:x.sha});
+    });
+    return items;
+  }
+  async function sync(items){
+    items = items || await tree();
+    var files = items.map(function(x){return x.path}).sort();
+    await put("catalogue.json", b64text(JSON.stringify({files:files},null,1)), "Met à jour le catalogue");
+  }
+
+  function fill(el, list, newLabel, keep){
+    el.replaceChildren();
+    list.forEach(function(v){el.append(new Option(v,v))});
+    el.append(new Option(newLabel, NEW));
+    if(keep && (list.indexOf(keep)>-1 || keep===NEW)) el.value = keep;
+  }
+  function names(){
+    var s = $("sec").value===NEW ? $("secNew").value.trim() : $("sec").value;
+    var m = $("mat").value===NEW ? $("matNew").value.trim() : $("mat").value;
+    return {s:s, m:m};
+  }
+  function drawSelects(){
+    var sc = $("sec").value, mc = $("mat").value;
+    fill($("sec"), Object.keys(data).sort(), "＋ Nouvelle section…", sc);
+    var secs = data[$("sec").value] || {};
+    fill($("mat"), Object.keys(secs).sort(), "＋ Nouvelle matière…", mc);
+    if($("sec").value===NEW) $("mat").value = NEW;
+    $("secNew").hidden = $("sec").value!==NEW;
+    $("matNew").hidden = $("mat").value!==NEW;
+    drawList();
+  }
+  function drawList(){
+    var ul = $("list"); ul.replaceChildren();
+    var f = (data[$("sec").value]||{})[$("mat").value] || [];
+    f.forEach(function(x){
+      var b = document.createElement("button"); b.className="del"; b.textContent="Supprimer"; b.type="button";
+      b.onclick = async function(){
+        if(!confirm("Supprimer « "+x.name+" » ?")) return;
+        b.disabled = true; log(null);
+        try{ await remove(x.path, x.sha); var it = await refresh(); await sync(it); log("Supprimé. En ligne dans environ 1 minute.","ok"); drawSelects(); }
+        catch(e){ log("Erreur : "+e.message,"bad"); b.disabled=false }
+      };
+      var li = document.createElement("li"), n = document.createElement("span"); n.textContent = x.name;
+      li.append(n,b); ul.append(li);
+    });
+  }
+
+  async function open(){
+    $("login").hidden = true; $("app").hidden = false; $("logout").hidden = false;
+    try{
+      await refresh(); drawSelects();
+      var c = JSON.parse(await readText("config.json")||"{}");
+      $("nom").value = c.nom||""; $("phrase").value = c.phrase||"";
+    }catch(e){ log("Erreur : "+e.message,"bad"); }
+  }
+
+  $("connect").onclick = async function(){
+    T = $("token").value.trim(); R = $("repo").value.trim();
+    if(!T||!R){alert("Remplis le dépôt et le jeton.");return}
+    try{ await gh(""); localStorage.setItem("adm:token",T); localStorage.setItem("adm:repo",R); open(); }
+    catch(e){ alert("Connexion impossible ("+e.message+"). Vérifie le dépôt et les permissions du jeton."); }
+  };
+  $("logout").onclick = function(){ localStorage.removeItem("adm:token"); location.reload() };
+  $("sec").onchange = function(){ $("mat").value=""; drawSelects() };
+  $("mat").onchange = drawSelects;
+
+  $("saveCfg").onclick = async function(){
+    var b = this; b.disabled = true; log(null);
+    try{
+      var c = JSON.parse(await readText("config.json")||"{}");
+      c.nom = $("nom").value.trim(); c.phrase = $("phrase").value.trim();
+      await put("config.json", b64text(JSON.stringify(c,null,2)), "Change les infos du site");
+      log("Enregistré. En ligne dans environ 1 minute.","ok");
+    }catch(e){ log("Erreur : "+e.message,"bad") }
+    b.disabled = false;
+  };
+
+  $("upload").onclick = async function(){
+    var n = names(), fs = [].slice.call($("files").files), b = this;
+    if(!n.s || !n.m){alert("Choisis ou écris la section et la matière.");return}
+    if(/[\/\\]/.test(n.s+n.m) || n.s[0]==="." || n.m[0]==="."){alert("Les noms ne peuvent pas contenir / ou commencer par un point.");return}
+    b.disabled = true; log(null);
+    try{
+      var base = "cours/"+n.s+"/"+n.m+"/";
+      if(!fs.length){ await put(base+"_dossier.txt", b64text("Dépose tes PDF dans ce dossier.\n"), "Crée "+n.s+" / "+n.m); log("Matière créée.","ok") }
+      for(var i=0;i<fs.length;i++){
+        log("Envoi de "+fs[i].name+" ("+(i+1)+"/"+fs.length+")…");
+        await put(base+fs[i].name, await b64file(fs[i]), "Ajoute "+fs[i].name);
+      }
+      var it = await refresh(); await sync(it);
+      log("Terminé. En ligne dans environ 1 minute.","ok");
+      $("files").value=""; $("secNew").value=""; $("matNew").value="";
+      $("sec").value = n.s; drawSelects(); $("mat").value = n.m; drawSelects();
+    }catch(e){ log("Erreur : "+e.message,"bad") }
+    b.disabled = false;
+  };
+
+  $("repo").value = R || guessRepo();
+  if(T && R) open();
+})();
+</script>
+</body>
+</html>
